@@ -14,7 +14,7 @@
 const CONTENIDO = {
   nombre: "Gaby",
   fecha: "31 de enero",
-  apodos: ["pulga", "piojo", "gabybara", "enana", "pitufo"],
+  apodos: ["pulga", "piojo", "gabybara", "enana", "pitufo", "minion"],
   trasApodos: "Pero para mí, conocida como mi mejor amiga.",
   entrada: "Hay algo para ti, gabybara. Sube el volumen y toca la rosa.",
   saludo: "Hoy el día es tuyo. Hice esta página para celebrarte.",
@@ -153,9 +153,10 @@ body{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-selec
 .boton{background:var(--vino);color:#fff;border:0;border-radius:99px;padding:.85rem 1.7rem;font-weight:600;min-height:48px}
 .boton:hover{background:#7c1f45}
 
-@media(max-height:700px){.portada.escena{padding-top:.8rem;padding-bottom:5.2rem}.portada h1{font-size:min(12vw,11.5svh)}.portada .pulso{width:min(68%,80svh);margin-bottom:.4rem}.portada .fecha{margin-bottom:.4rem}.portada .saludo{margin-top:.8rem;font-size:1.1rem}.apodos{margin-top:.7rem}}
-.para-mi{font:400 clamp(1.25rem,3.4svh,1.7rem)/1.25 "Yeseva One",Georgia,serif;margin-top:.9rem;animation:sube 1s 3.2s both}
-.saludo{animation-delay:4.2s!important}
+@media(max-height:700px){.portada.escena{padding-top:.8rem;padding-bottom:5.2rem}.portada h1{font-size:min(12vw,11.5svh)}.portada .pulso{width:min(68%,80svh);margin-bottom:.4rem}.portada .fecha{margin-bottom:.4rem}.portada .saludo{margin-top:.8rem;font-size:1.1rem}.apodos{margin-top:.6rem}}
+@media(max-height:700px) and (max-width:600px){.portada h1{font-size:min(10.5vw,9.5svh)!important}.portada .pulso{width:52%!important}.apodos.apodos{gap:.35rem;line-height:1.3}.apodos.apodos b{font-size:1rem;padding:.4rem .75rem .45rem}.para-mi.para-mi{font-size:1.15rem;margin-top:.6rem}.portada .saludo.saludo{font-size:1rem;margin-top:.5rem}}
+.para-mi{font:400 clamp(1.25rem,3.4svh,1.7rem)/1.25 "Yeseva One",Georgia,serif;margin-top:.9rem;animation:sube 1s 3.7s both}
+.saludo{animation-delay:4.6s!important}
 
 /* Ficha de enfermería */
 .turno{background:var(--rosa);align-items:center;padding-top:1.6rem;overflow:hidden}
@@ -220,6 +221,10 @@ body{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-selec
 #entrada[hidden]{display:none}
 #entrada svg{width:min(92vw,440px);margin:-12vmin 0;overflow:visible;transition:transform 1.7s .25s cubic-bezier(.7,0,.3,1)}
 #entrada strong{font:400 clamp(2.4rem,9vw,4rem)/1.1 "Yeseva One",Georgia,serif}
+#saludito{width:clamp(120px,25svh,210px);height:auto;margin-bottom:-.6rem;position:relative;z-index:1;transition:opacity .4s;animation:brinca 2.4s ease-in-out infinite}
+#saludito[hidden]{display:none}
+#entrada.abierta #saludito{opacity:0}
+@keyframes brinca{0%,55%,100%{transform:none}65%{transform:translateY(-16px) rotate(-5deg)}75%{transform:none}85%{transform:translateY(-9px) rotate(5deg)}}
 #entrada strong,#entrada span{transition:opacity .4s}
 #entrada span{padding:0 1.5rem;text-wrap:balance}
 #entrada .capa{transition:transform 1s cubic-bezier(.2,.8,.3,1.1);animation:none}
@@ -253,7 +258,7 @@ h2:not(.dentro) .pal i{animation-play-state:paused}
 .saludo{animation-delay:3.4s}
 .apodos{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1.1rem;font-weight:600}
 .apodos span{width:100%;animation:sube .8s 1.7s both}
-.apodos b{font:400 1.15rem/1 "Yeseva One",Georgia,serif;background:var(--blanco);color:#b51f52;padding:.55rem .95rem .6rem;border-radius:99px;animation:letra .8s calc(2s + var(--n)*.22s) cubic-bezier(.2,.9,.3,1.25) both}
+.apodos b{max-width:100%;overflow-wrap:anywhere;font:400 1.15rem/1 "Yeseva One",Georgia,serif;background:var(--blanco);color:#b51f52;padding:.55rem .95rem .6rem;border-radius:99px;animation:letra .8s calc(2s + var(--n)*.22s) cubic-bezier(.2,.9,.3,1.25) both}
 @keyframes sube{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .torta .piso{transition:transform .8s cubic-bezier(.3,1.5,.5,1),opacity .3s}
 .torta .p2{transition-delay:.45s}
@@ -291,7 +296,7 @@ h2:not(.dentro) .pal i{animation-play-state:paused}
 </style>
 </head>
 <body>
-<button id="entrada" hidden><svg viewBox="-50 -50 100 100" aria-hidden="true"><g class="latido" id="rosa-entrada"></g></svg><strong></strong><span data-t="entrada"></span></button>
+<button id="entrada" hidden><img id="saludito" alt="" hidden><svg viewBox="-50 -50 100 100" aria-hidden="true"><g class="latido" id="rosa-entrada"></g></svg><strong></strong><span data-t="entrada"></span></button>
 <canvas id="aire" aria-hidden="true"></canvas>
 <header class="portada escena"><div class="caja">
   <svg class="pulso" viewBox="0 0 800 260" aria-hidden="true">
@@ -391,10 +396,25 @@ const mata = ([x, y, t], i, suelo) =>
 $('#jardin').innerHTML = [[60,210,1],[165,120,1.25],[265,235,.85],[365,150,1.15],[455,250,.9],[545,95,1.4],[645,225,.95],[745,140,1.2],[850,240,.85],[945,165,1.1]]
   .map((m, i) => mata(m, i, 400)).join('');
 
-C.apodos.forEach((a, i) => {
+const apodo = (a, i) => {
   const b = document.createElement('b'); b.textContent = a; b.style.setProperty('--n', i);
   $('#apodos').append(b, ' ');
-});
+};
+C.apodos.forEach(apodo);
+
+// Imagen de la entrada y apodo privado: solo con el enlace privado
+(async () => {
+  const clave = location.hash.slice(1);
+  if (!clave) return;
+  try {
+    const bytes = Uint8Array.from(atob(clave.replace(/-/g, '+').replace(/_/g, '/') + '=='), c => c.charCodeAt(0));
+    const k = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt']);
+    const d = await (await fetch('privado.bin')).arrayBuffer();
+    const x = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:d.slice(0, 12)}, k, d.slice(12))));
+    x.apodos.forEach((a, i) => apodo(a, C.apodos.length + i));
+    $('#saludito').src = x.imagen; $('#saludito').hidden = false;
+  } catch (e) {}
+})();
 
 // Entrada: tocar la rosa abre la página
 const ent = $('#entrada');
@@ -406,7 +426,7 @@ ent.onclick = e => {
   if (ent.classList.contains('abierta')) return;
   ent.classList.add('abierta');
   entro = true; fondo();
-  setTimeout(() => { document.documentElement.classList.remove('cerrada'); petalos(45); ir(0, 5200); }, quieto ? 0 : 1000);
+  setTimeout(() => { document.documentElement.classList.remove('cerrada'); petalos(45); ir(0, 5600); }, quieto ? 0 : 1000);
   setTimeout(() => ent.remove(), quieto ? 0 : 2300);
 };
 
