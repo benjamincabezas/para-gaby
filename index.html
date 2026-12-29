@@ -16,7 +16,7 @@ const CONTENIDO = {
   fecha: "31 de enero",
   apodos: ["pulga", "piojo", "gabybara", "enana", "pitufo"],
   trasApodos: "Pero para mí, conocida como mi mejor amiga.",
-  entrada: "Hay algo para ti, gabybara. Toca la rosa.",
+  entrada: "Hay algo para ti, gabybara. Sube el volumen y toca la rosa.",
   saludo: "Hoy el día es tuyo. Hice esta página para celebrarte.",
 
   // Recuerdos: puedes copiar y pegar un bloque { ... }, para agregar más
@@ -221,6 +221,7 @@ body{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-selec
 #entrada svg{width:min(92vw,440px);margin:-12vmin 0;overflow:visible;transition:transform 1.7s .25s cubic-bezier(.7,0,.3,1)}
 #entrada strong{font:400 clamp(2.4rem,9vw,4rem)/1.1 "Yeseva One",Georgia,serif}
 #entrada strong,#entrada span{transition:opacity .4s}
+#entrada span{padding:0 1.5rem;text-wrap:balance}
 #entrada .capa{transition:transform 1s cubic-bezier(.2,.8,.3,1.1);animation:none}
 #entrada .c0{transform:scale(.42) rotate(-60deg)}
 #entrada .c1{transform:scale(.5) rotate(50deg)}
@@ -404,6 +405,7 @@ ent.onclick = e => {
   e.stopPropagation();
   if (ent.classList.contains('abierta')) return;
   ent.classList.add('abierta');
+  entro = true; fondo();
   setTimeout(() => { document.documentElement.classList.remove('cerrada'); petalos(45); ir(0, 5200); }, quieto ? 0 : 1000);
   setTimeout(() => ent.remove(), quieto ? 0 : 2300);
 };
@@ -499,22 +501,33 @@ async function foto(){
   pase.append(d);
   const sigue = () => { if (yo === turno) foto(); };
   if (v) {
-    cancion.pause();
+    callar(true);
     vid.poster = img.src; vid.src = f; vid.muted = !C.sonidoVideos;
     vid.onended = sigue;
     vid.onplaying = () => { if (yo === turno) clearTimeout(reloj); };
     vid.play().catch(() => { if (yo === turno) { vid.muted = true; vid.play().catch(() => {}); } });
     reloj = setTimeout(sigue, 12000);   // por si el video no parte
   } else {
-    if (cancion.src && cancion.paused) cancion.play().catch(() => {});
+    callar(false);
     reloj = setTimeout(sigue, C.segundosPorFoto*1000);
   }
   const prox = C.fotos[num];
   if (prox) { carga(prox); if (C.fotos[num + 1]) carga(C.fotos[num + 1]); if (esVideo(prox)) previa.src = prox; }
 }
 
-// Canción de fondo para las fotos. Está cifrada: solo suena con el enlace privado
+// Canción de fondo, desde que toca la rosa. Está cifrada: solo suena con el enlace privado
 const cancion = new Audio(); cancion.loop = true;
+let entro = false, callada = false, lista = '';   // callada: suena un video o el cumpleaños feliz
+const MUDO = 'data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YRAAAACAgICAgICAgICAgICAgICA';
+function fondo(){
+  if (!entro || !location.hash) return;
+  if (callada || document.hidden) return cancion.pause();
+  const src = lista || MUDO;   // mientras descarga, un silencio deja el sonido ya permitido
+  if (cancion.src !== src) cancion.src = src;
+  if (cancion.paused) cancion.play().catch(() => {});
+}
+const callar = si => { callada = si; fondo(); };
+document.addEventListener('visibilitychange', fondo);
 
 (async () => {
   const clave = location.hash.slice(1);
@@ -526,7 +539,8 @@ const cancion = new Audio(); cancion.loop = true;
     if (!res.ok) return;
     const d = await res.arrayBuffer();
     const a = await crypto.subtle.decrypt({name:'AES-GCM', iv:d.slice(0, 12)}, k, d.slice(12));
-    cancion.src = URL.createObjectURL(new Blob([a], {type:'audio/mpeg'}));
+    lista = URL.createObjectURL(new Blob([a], {type:'audio/mpeg'}));
+    fondo();
   } catch (e) {}
 })();
 
@@ -548,11 +562,12 @@ function ir(n, ms){
   document.body.classList.toggle('en-turno', es('turno'));
   document.body.classList.toggle("en-recuerdos", es("recuerdos"));
   if (es('recuerdos')) recuerdo();
-  if (es('fotos')) { if (cancion.src) cancion.play().catch(() => {}); permitirVideo(); foto(); } else { cancion.pause(); if (vid.src) { vid.onended = null; turno++; clearTimeout(reloj); vid.pause(); } }
+  if (es('fotos')) { permitirVideo(); foto(); } else { callar(false); if (vid.src) { vid.onended = null; turno++; clearTimeout(reloj); vid.pause(); } }
   if (es('cierre')) { petalos(45); seguir.textContent = 'Ver otra vez'; ms = 4500; }
   esperar(ms || 1500, es('portada') || es('turno') || es('recuerdos') || es('cierre'));
 }
 function tocar(){
+  fondo();
   if (bloqueo || actual < 0) return;
   const es = c => escenas[actual].classList.contains(c);
   rafaga = 24;
@@ -654,7 +669,8 @@ const llamas = [...document.querySelectorAll('.llama')];
 function soplar(){
   soplo = 1;
   $('#soplar').style.visibility = 'hidden';
-  musica();
+  callar(true); musica();
+  setTimeout(() => callar(false), 13500);
   llamas.forEach((l, i) => setTimeout(() => {
     l.classList.add('apagada');
     const h = document.querySelectorAll('.humo')[i];
