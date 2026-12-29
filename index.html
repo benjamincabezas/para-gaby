@@ -506,15 +506,29 @@ async function foto(){
     vid.play().catch(() => { if (yo === turno) { vid.muted = true; vid.play().catch(() => {}); } });
     reloj = setTimeout(sigue, 12000);   // por si el video no parte
   } else {
-    if (cancion.paused) cancion.play().catch(() => {});
+    if (cancion.src && cancion.paused) cancion.play().catch(() => {});
     reloj = setTimeout(sigue, C.segundosPorFoto*1000);
   }
   const prox = C.fotos[num];
   if (prox) { carga(prox); if (C.fotos[num + 1]) carga(C.fotos[num + 1]); if (esVideo(prox)) previa.src = prox; }
 }
 
-// Canción de fondo para las fotos, solo si existe cancion.mp3
-const cancion = new Audio('cancion.mp3'); cancion.loop = true;
+// Canción de fondo para las fotos. Está cifrada: solo suena con el enlace privado
+const cancion = new Audio(); cancion.loop = true;
+
+(async () => {
+  const clave = location.hash.slice(1);
+  if (!clave) return;
+  try {
+    const bytes = Uint8Array.from(atob(clave.replace(/-/g, '+').replace(/_/g, '/') + '=='), c => c.charCodeAt(0));
+    const k = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt']);
+    const res = await fetch('cancion.bin');
+    if (!res.ok) return;
+    const d = await res.arrayBuffer();
+    const a = await crypto.subtle.decrypt({name:'AES-GCM', iv:d.slice(0, 12)}, k, d.slice(12));
+    cancion.src = URL.createObjectURL(new Blob([a], {type:'audio/mpeg'}));
+  } catch (e) {}
+})();
 
 // Las escenas avanzan con cada toque
 const escenas = [...document.querySelectorAll('.escena')], seguir = $('#seguir');
@@ -534,7 +548,7 @@ function ir(n, ms){
   document.body.classList.toggle('en-turno', es('turno'));
   document.body.classList.toggle("en-recuerdos", es("recuerdos"));
   if (es('recuerdos')) recuerdo();
-  if (es('fotos')) { cancion.play().catch(() => {}); permitirVideo(); foto(); } else { cancion.pause(); if (vid.src) { vid.onended = null; turno++; clearTimeout(reloj); vid.pause(); } }
+  if (es('fotos')) { if (cancion.src) cancion.play().catch(() => {}); permitirVideo(); foto(); } else { cancion.pause(); if (vid.src) { vid.onended = null; turno++; clearTimeout(reloj); vid.pause(); } }
   if (es('cierre')) { petalos(45); seguir.textContent = 'Ver otra vez'; ms = 4500; }
   esperar(ms || 1500, es('portada') || es('turno') || es('recuerdos') || es('cierre'));
 }
