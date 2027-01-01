@@ -33,7 +33,7 @@ const CONTENIDO = {
   // Recuerdos: puedes copiar y pegar un bloque { ... }, para agregar más
   recuerdos: [
     { titulo: "Todo era anatomía", texto: "Grabaciones, pasos sin rotular y salvar química. Entre tanto estudio, me gané una mejor amiga, a quien considero mi hermana." },
-    { titulo: "Tenedor libre de sushi", texto: "La primera salida a comer sushi con mi bestie." },
+    { titulo: "Tenedor libre de sushi", texto: "El terror del sushi en los tenedores libres." },
     { titulo: "“A todo te acompañaría”", texto: "Me preguntaste si te acompañaría a todo, en un momento importante para ti. Te dije que sí. Siempre te voy a acompañar cuando lo necesites, mi mejor amiga.",
       secreto: "ZYPESz5sPVCmTuvOOVifL39cHTXC2tccRTCkNaS48C7ROm+y93SaWVsn1AAgFe4DPCSTtCOVpzbrfD0vC3hFvnXqlxNIAAMR3x4fbM3aQWiZ9jNK2NdnVofZan16DCNEVBW6m6biREipZBd1dy64BWXDhni4+8qLI2wxTXwcGMbcpHVvzeQBnplc/uDVpsEu5WYGktxZ1Lv4jFcvjJpuqlvAx6IbdpGEP+8oKOqPjbr6HryVwYg58Q==" },
     { titulo: "Me tuviste fe", texto: "Aprobé anatomía y lloré de felicidad. Cuando parecía que no lo lograba, tú me apoyaste y creíste en mí. Eso no se me olvida." },
@@ -508,7 +508,7 @@ function recuerdo(){
   if (rec + 1 >= total) return false;
   const d = C.recuerdos[++rec], c = $('#recuerdo');
   c.classList.remove('sale'); c.innerHTML = '';
-  $('.recuerdos').classList.toggle('sin-titulo', rec === 0);
+  $('.recuerdos').classList.toggle('sin-titulo', rec < 2);
   [['h3','titulo'],['p','texto']].forEach(([et, k]) => {
     const e = document.createElement(et); e.className = k; e.textContent = d[k]; c.append(e);
   });
