@@ -41,8 +41,6 @@ const CONTENIDO = {
     { titulo: "Consejeros académicos", texto: "Agradezco mucho tenerte a ti de compañera en una tremenda labor. Sé que estoy con tremenda persona para hacerla." }
   ],
 
-  saludoFotos: "Feliz cumpleaños, criatura",
-
   // Fotos y videos, en el orden en que pasan. Para sacar uno, borra su nombre de la lista
   fotos: [
     "foto01.jpg", "foto02.jpg", "foto03.jpg", "foto04.jpg", "foto05.jpg", "foto06.mp4",
@@ -150,8 +148,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fotos{background:var(--vino);color:var(--rosa-claro);text-align:center}
 .fotos h2{position:absolute;z-index:2;top:1.4rem;left:0;right:0;font-size:clamp(1.4rem,4vw,2rem)}
 .volumen{position:absolute;z-index:2;top:calc(1.4rem + clamp(1.4rem,4vw,2rem)*1.08 + .3rem);left:0;right:0;font-size:1rem;line-height:1.3;color:#fff}
-.felicita{position:absolute;z-index:2;left:0;right:0;bottom:clamp(.9rem,3.2svh,2.6rem);font:400 clamp(1.3rem,3.6svh,2rem)/1.2 "Yeseva One",Georgia,serif;color:#fff;text-shadow:0 2px 12px rgba(40,0,15,.7);transition:opacity .5s}
-body:has(#seguir.ver) .felicita{opacity:0}
 .foto{padding-top:2.2rem;position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;transition:opacity 1.1s;animation:entra 1.1s both}
 .foto .fondo{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(28px) brightness(.45)}
 .foto img,.foto video{position:relative;height:auto;object-fit:cover;background:#2b0616;border-radius:12px;box-shadow:0 12px 50px rgba(30,0,12,.5);animation:acerca 7s ease-out both}
@@ -340,10 +336,9 @@ h2:not(.dentro) .pal i{animation-play-state:paused}
 </div><svg class="jardin siembra dentro" id="siembra" viewBox="0 0 600 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg></section>
 
 <section class="fotos escena">
-  <h2>Algunas fotitos y videos</h2>
+  <h2>Feliz cumpleaños criatura</h2>
   <p class="volumen">Sube el volumen para escuchar los videos</p>
   <div id="pase"></div>
-  <p class="felicita" data-t="saludoFotos"></p>
 </section>
 
 <section class="turno escena">
